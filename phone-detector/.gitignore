@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+yolov8n.pt
+esp_node/build/
+esp_node/sdkconfig.old
+esp_node/managed_components/
