@@ -1,6 +1,6 @@
 EE 250 Final Project: Phone Detector
 ====================================
-Team: Anthony Chandra, Siddarth [last name]
+Team: Anthony Chandra, Sid
 
 The laptop webcam runs YOLOv8n. If you pick up your phone during a study session,
 an ESP32 escalates: LED blinks (3 s), active buzzer beeps (10 s), fan turns on
