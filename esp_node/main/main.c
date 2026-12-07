@@ -3,7 +3,7 @@
  * EE 250 Final Project: Phone Detector (ESP32-S3 node, ESP-IDF)
  *
  * Subscribes to focus/state from the laptop and escalates
- * LED -> active buzzer -> fan. Button publishes a session toggle.
+ * buzzer tick -> buzzer beeps -> beeps + fan. Button publishes a session toggle.
  *
  * AI acknowledgment: first draft written with help from Claude (Anthropic).
  * Reviewed, wired, tested and tuned by the team.
@@ -27,14 +27,13 @@
 #include "mqtt_client.h"
 
 /* ---------- CONFIG: change these ---------- */
-#define WIFI_SSID   "YOUR_HOTSPOT_NAME"
-#define WIFI_PASS   "YOUR_HOTSPOT_PASSWORD"
-#define BROKER_URI  "mqtt://172.20.10.10:1883"   /* laptop IPv4 from ipconfig */
+#define WIFI_SSID   "SG iP11"
+#define WIFI_PASS   "password12345"
+#define BROKER_URI  "mqtt://172.20.10.12:1883"   /* laptop IPv4 from ipconfig */
 
-#define PIN_LED   GPIO_NUM_18   /* 330 ohm -> LED -> GND */
 #define PIN_BUZZ  GPIO_NUM_16   /* 1k -> PN2222 base, buzzer on collector */
 #define PIN_FAN   GPIO_NUM_17   /* 440 ohm -> PN2222 base, fan on collector */
-#define PIN_BTN   GPIO_NUM_5    /* button to GND, internal pull-up. Check your Lab 6 pin */
+#define PIN_BTN   GPIO_NUM_5    /* button to GND, internal pull-up */
 /* ------------------------------------------ */
 
 #define TOPIC_STATE "focus/state"   /* laptop -> ESP */
@@ -48,7 +47,7 @@ static const char *TAG = "phone_det";
 
 static esp_mqtt_client_handle_t mqtt = NULL;
 static volatile bool mqtt_connected = false;
-static volatile int level = 0;          /* 0 focused, 1 LED, 2 buzzer, 3 fan */
+static volatile int level = 0;          /* 0 focused, 1 tick, 2 beeps, 3 beeps + fan */
 static volatile bool session_on = false;
 static volatile int64_t last_msg_ms = -100000;
 static volatile int64_t chirp_until_ms = 0;
@@ -167,7 +166,7 @@ static void wifi_start(void)
 static void gpio_setup(void)
 {
     gpio_config_t out = {
-        .pin_bit_mask = (1ULL << PIN_LED) | (1ULL << PIN_BUZZ) | (1ULL << PIN_FAN),
+        .pin_bit_mask = (1ULL << PIN_BUZZ) | (1ULL << PIN_FAN),
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -184,7 +183,6 @@ static void gpio_setup(void)
     };
     gpio_config(&in);
 
-    gpio_set_level(PIN_LED, 0);
     gpio_set_level(PIN_BUZZ, 0);
     gpio_set_level(PIN_FAN, 0);
 }
@@ -216,20 +214,18 @@ static void drive_outputs(void)
 {
     int64_t t = now_ms();
     bool stale = (t - last_msg_ms) > STALE_MS;   /* laptop went quiet -> fail safe */
-    bool led = false, buzz = false, fan = false;
+    bool buzz = false, fan = false;
 
     if (session_on && !stale) {
         switch (level) {
-        case 0: led = true; break;                                  /* solid: studying */
-        case 1: led = (t / 500) % 2; break;                         /* slow blink */
-        case 2: led = (t / 150) % 2; buzz = (t % 1000) < 200; break; /* beep every second */
-        case 3: led = (t / 150) % 2; buzz = (t % 600) < 300;        /* faster beeps */
-                fan = true; break;                                  /* fan on */
+        case 0: break;                                      /* focused: everything off */
+        case 1: buzz = (t % 2000) < 80; break;              /* warning: short tick every 2 s */
+        case 2: buzz = (t % 1000) < 200; break;             /* beep every second */
+        case 3: buzz = (t % 600) < 300; fan = true; break;  /* faster beeps + fan */
         }
     }
     if (t < chirp_until_ms) buzz = true;
 
-    gpio_set_level(PIN_LED, led);
     gpio_set_level(PIN_BUZZ, buzz);
     gpio_set_level(PIN_FAN, fan);
 }

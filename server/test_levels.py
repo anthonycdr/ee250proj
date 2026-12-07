@@ -27,7 +27,7 @@ def heartbeat():
 
 threading.Thread(target=heartbeat, daemon=True).start()
 
-print("type 0 (focused), 1 (LED), 2 (buzzer), 3 (fan), off, or q")
+print("type 0 (focused), 1 (tick), 2 (beeps), 3 (fan), off, or q")
 while True:
     s = input("> ").strip()
     if s == "q":
