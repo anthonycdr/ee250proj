@@ -7,8 +7,6 @@ The video window is the live display: detections, state, pickups, distracted tim
 Run on Windows Python (needs the webcam). Keys in the video window:
   s = start/stop session (same as ESP button), q = quit
 
-AI acknowledgment: first draft written with help from Claude (Anthropic).
-Reviewed, tested and tuned by the team.
 Libraries: ultralytics, opencv-python, paho-mqtt
 """
 import json
