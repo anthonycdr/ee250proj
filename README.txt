@@ -81,6 +81,52 @@ How to run (macOS, Apple Silicon)
   - If the video shows the iPhone's camera, turn off Continuity Camera on the
     phone or set CAM_INDEX = 1 in server/server.py.
 
+How to run (Windows 10/11, PowerShell)
+--------------------------------------
+  One-time setup
+  1. Broker: install Mosquitto from https://mosquitto.org/download
+  2. Python 3.11 or newer, from the project folder:
+       python -m venv .venv
+       .venv\Scripts\python -m pip install -r server\requirements.txt
+  3. ESP-IDF v6, installed with the Espressif Installation Manager.
+     MQTT is a separate component in ESP-IDF 6. If
+     esp_node\main\idf_component.yml is missing, run once inside esp_node
+     (in the ESP-IDF terminal):
+       idf.py add-dependency espressif/mqtt
+  4. Let the ESP32 reach the broker (PowerShell as administrator):
+       New-NetFirewallRule -DisplayName "MQTT 1883" -Direction Inbound -Protocol TCP -LocalPort 1883 -Action Allow
+
+  Every run
+  1. Phone hotspot on (iPhone: "Maximize Compatibility" on, the ESP32 is
+     2.4 GHz only). The laptop and the ESP32 both join it.
+  2. Find the laptop's address on the hotspot:
+       ipconfig                       (IPv4 Address under Wi-Fi)
+  3. At the top of esp_node\main\main.c, set WIFI_SSID and WIFI_PASS to the
+     hotspot, and BROKER_URI to mqtt://<laptop IPv4>:1883
+     If the laptop's address changes later, update it and flash again.
+  4. Start the broker from the project folder:
+       & "C:\Program Files\mosquitto\mosquitto.exe" -c server\mosquitto.conf -v
+     If it says the port is already in use, stop the background service first
+     (PowerShell as administrator):
+       net stop mosquitto
+  5. Build and flash the ESP32-S3 from the ESP-IDF terminal:
+       cd esp_node
+       idf.py set-target esp32s3      (first time only)
+       idf.py build
+       idf.py -p COM5 flash monitor   (use your port, see Device Manager > Ports)
+  6. Test the ESP32 without the camera, from the project folder:
+       .venv\Scripts\python server\test_levels.py   (type 1, 2, 3, off, then q)
+  7. Real run, from the project folder:
+       .venv\Scripts\python server\server.py
+     Press the ESP32 button (or 's' in the video window) to start a session.
+     Pick up your phone and hold it. 'q' quits.
+
+  Offline logic test (no camera): .venv\Scripts\python server\test_logic.py
+
+  Notes
+  - If the camera does not open, allow desktop apps under Settings >
+    Privacy & security > Camera, or set CAM_INDEX = 1 in server\server.py.
+
 External libraries
 ------------------
   ESP32: ESP-IDF v6.0.2 (esp_wifi, esp_netif, esp_event, nvs_flash, gpio driver,
