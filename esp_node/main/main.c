@@ -1,14 +1,6 @@
 /*
  * main.c
- * EE 250 Final Project: Phone Detector (ESP32-S3 node, ESP-IDF)
- *
- * Subscribes to focus/state from the laptop and escalates
- * buzzer tick -> buzzer beeps -> beeps + fan. Button publishes a session toggle.
- *
- * AI acknowledgment: first draft written with help from Claude (Anthropic).
- * Reviewed, wired, tested and tuned by the team.
- *
- * ESP-IDF components: esp_wifi, esp_netif, esp_event, nvs_flash, mqtt (esp-mqtt), driver (gpio)
+ * EE 250 Final Project: Phone Detector
  */
 #include <stdio.h>
 #include <stdlib.h>
