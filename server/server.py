@@ -4,7 +4,7 @@ EE 250 Final Project: Phone Detector (laptop node)
 Webcam -> YOLOv8n (person + cell phone) -> focus_logic -> MQTT to ESP32.
 The video window is the live display: detections, state, pickups, distracted time.
 
-Run on Windows Python (needs the webcam). Keys in the video window:
+Run on MacOS Windows Python (needs the webcam). Keys in the video window:
   s = start/stop session (same as ESP button), q = quit
 
 Libraries: ultralytics, opencv-python, paho-mqtt
