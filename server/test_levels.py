@@ -4,7 +4,6 @@ Tests the ESP32 without the camera/YOLO. Type 0-3 to set a level,
 "off" to end the session. Resends every 2 s like the real server.
 Run while Mosquitto is up and server.py is NOT running.
 
-AI acknowledgment: written with help from Claude (Anthropic).
 """
 import json
 import threading
