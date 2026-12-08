@@ -27,8 +27,8 @@
 #include "mqtt_client.h"
 
 /* ---------- CONFIG: change these ---------- */
-#define WIFI_SSID   "SG iP11"
-#define WIFI_PASS   "password12345"
+#define WIFI_SSID   "SSID"
+#define WIFI_PASS   "PASS"
 #define BROKER_URI  "mqtt://172.20.10.12:1883"   /* laptop IPv4 from ipconfig */
 
 #define PIN_BUZZ  GPIO_NUM_16   /* 1k -> PN2222 base, buzzer on collector */
@@ -74,12 +74,16 @@ static void handle_state(const char *data, int len)
     buf[len] = '\0';           /* MQTT payload is not null-terminated */
 
     int new_level = read_int(buf, "\"level\":", level);
-    if (new_level < 0) new_level = 0;
-    if (new_level > 3) new_level = 3;
+    if (new_level < 0) 
+        new_level = 0;
+    if (new_level > 3) 
+        new_level = 3;
     bool new_session = read_int(buf, "\"session\":", session_on ? 1 : 0) == 1;
 
-    if (new_session != session_on) chirp_until_ms = now_ms() + 120;   /* beep on start/stop */
-    if (new_level != level) ESP_LOGI(TAG, "level %d -> %d", level, new_level);
+    if (new_session != session_on) 
+        chirp_until_ms = now_ms() + 120;   /* beep on start/stop */
+    if (new_level != level) 
+        ESP_LOGI(TAG, "level %d -> %d", level, new_level);
 
     level = new_level;
     session_on = new_session;
