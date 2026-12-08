@@ -90,6 +90,5 @@ External libraries
 
 AI acknowledgment
 -----------------
-  Claude (Anthropic) was used to help draft the firmware, server code and this
-  README. All code was reviewed, wired, tested and tuned by the team, and is
+  Claude was used to help troubleshoot and debug. All code was written, reviewed, wired, tested and tuned by the team, and is
   marked with comments at the top of each file.
