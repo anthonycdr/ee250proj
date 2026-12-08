@@ -10,7 +10,7 @@ Processing (not a single threshold):
      "held" turns on at >= 70% of frames, off at <= 30%. Kills flicker.
   3. Away detection: no person for AWAY_S seconds pauses the session.
   4. Escalation state machine on how long the phone has been held:
-     < 3 s grace (checking the time is fine), 3-10 s LED, 10-20 s buzzer,
+     < 3 s grace (checking the time is fine), 3-10 s tick, 10-20 s beeps,
      20 s+ fan.
 
 AI acknowledgment: first draft written with help from Claude (Anthropic).

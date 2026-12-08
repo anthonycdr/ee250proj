@@ -1,15 +1,15 @@
 """
 server.py
 EE 250 Final Project: Phone Detector (laptop node)
-Webcam -> YOLOv8n (person + cell phone) -> focus_logic -> MQTT to ESP32,
-and logs to InfluxDB for Grafana.
+Webcam -> YOLOv8n (person + cell phone) -> focus_logic -> MQTT to ESP32.
+The video window is the live display: detections, state, pickups, distracted time.
 
 Run on Windows Python (needs the webcam). Keys in the video window:
   s = start/stop session (same as ESP button), q = quit
 
 AI acknowledgment: first draft written with help from Claude (Anthropic).
 Reviewed, tested and tuned by the team.
-Libraries: ultralytics, opencv-python, paho-mqtt, influxdb
+Libraries: ultralytics, opencv-python, paho-mqtt
 """
 import json
 import time
@@ -24,31 +24,8 @@ BROKER = "localhost"
 CAM_INDEX = 0
 CONF = 0.4
 PERSON, PHONE = 0, 67          # COCO class ids
-USE_INFLUX = True
 
 focus = Focus()
-
-# ---------- InfluxDB (optional) ----------
-influx = None
-if USE_INFLUX:
-    try:
-        from influxdb import InfluxDBClient
-        influx = InfluxDBClient("localhost", 8086, database="focus")
-        influx.create_database("focus")
-        print("InfluxDB OK")
-    except Exception as e:
-        print("InfluxDB off:", e)
-        influx = None
-
-
-def log(measurement, fields):
-    if influx is None:
-        return
-    try:
-        influx.write_points([{"measurement": measurement, "fields": fields}])
-    except Exception as e:
-        print("influx write failed:", e)
-
 
 # ---------- MQTT ----------
 def on_connect(client, userdata, flags, rc, props=None):
@@ -84,7 +61,6 @@ cap = cv2.VideoCapture(CAM_INDEX)
 
 last_t = time.time()
 last_pub = 0
-last_log = 0
 last_level, last_session = -1, None
 
 while True:
@@ -109,20 +85,12 @@ while True:
     # pickups that just ended
     for d in focus.events:
         print(f"pickup ended: {d}s")
-        log("pickup", {"duration_s": float(d)})
     focus.events.clear()
 
     # publish on change, plus heartbeat every 2 s (ESP fails safe without it)
     if focus.level != last_level or focus.session != last_session or now - last_pub > 2:
         publish_state()
         last_level, last_session, last_pub = focus.level, focus.session, now
-
-    if focus.session and now - last_log > 1:
-        log("focus", {"level": focus.level, "phone": int(in_hand),
-                      "person": int(len(persons) > 0),
-                      "distracted_s": round(focus.distracted_s, 1),
-                      "pickups": focus.pickups})
-        last_log = now
 
     # overlay for the demo
     view = res.plot()
