@@ -13,8 +13,6 @@ Processing (not a single threshold):
      < 3 s grace (checking the time is fine), 3-10 s tick, 10-20 s beeps,
      20 s+ fan.
 
-AI acknowledgment: first draft written with help from Claude (Anthropic).
-Reviewed, tested and tuned by the team.
 """
 from collections import deque
 
